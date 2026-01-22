@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM OVERRIDE // AUTO RUN</title>
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #000;
+            color: #0f0; /* Classic Hacker Green */
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        /* --- CRT SCREEN EFFECTS --- */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(0, 255, 0, 0.1) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+
+        /* --- MAIN CONTAINER --- */
+        #terminal {
+            width: 90%;
+            height: 90%;
+            border: 2px solid #333;
+            padding: 20px;
+            position: relative;
+            background: rgba(0, 10, 0, 0.95);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            border-bottom: 1px solid #0f0;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- LOG OUTPUT AREA --- */
+        #log-container {
+            flex-grow: 1;
+            overflow-y: hidden; 
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+
+        /* --- SPECIAL BLINKING TEXT STYLES (As requested) --- */
+        .special-cmd {
+            font-size: 1.8rem; /* Loku Text */
+            font-weight: 900;
+            color: #00ff00; /* Bright Green */
+            text-transform: uppercase;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; /* Neon Glow */
+            margin: 20px 0;
+            display: block;
+            text-align: center; /* Center karala screen eka lankawa nisa */
+            animation: blinkText 0.5s infinite alternate; /* Fast Blinking */
+        }
+
+        @keyframes blinkText {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* --- PROGRESS BAR --- */
+        #progress-container {
+            width: 100%;
+            height: 30px;
+            border: 1px solid #0f0;
+            margin-top: 20px;
+            display: none; 
+            position: relative;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background-color: #0f0;
+            width: 0%;
+            transition: width 0.2s;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        #progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* --- PRANK REVEAL --- */
+        #prank-reveal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            z-index: 30;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            animation: glitch 0.2s infinite;
+        }
+
+        #prank-reveal h1 {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            text-shadow: 4px 4px #000;
+            color: #fff;
+        }
+
+        #prank-reveal p {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            background: #000;
+            padding: 10px 20px;
+            border: 2px solid #fff;
+        }
+
+        .reset-btn {
+            background: #fff;
+            color: #ff0000;
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px #fff;
+            font-weight: bold;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .reset-btn:hover {
+            background: #ff0000;
+            color: #fff;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-5px, 5px) }
+            40% { transform: translate(-5px, -5px) }
+            60% { transform: translate(5px, 5px) }
+            80% { transform: translate(5px, -5px) }
+            100% { transform: translate(0) }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Visual CRT Effects -->
+    <div class="crt-overlay"></div>
+    <div class="scanline"></div>
+
+    <!-- Terminal Window -->
+    <div id="terminal">
+        <div class="header">
+            <span>TERMINAL_ID: 99X-ALPHA</span>
+            <span>STATUS: <span id="status-indicator">CONNECTING...</span></span>
+        </div>
+        
+        <div id="log-container">
+            <!-- Logs will be injected here via JS -->
+        </div>
+
+        <div id="progress-container">
+            <div id="progress-bar"></div>
+            <div id="progress-text">CRACKING... 0%</div>
+        </div>
+    </div>
+
+    <!-- Prank Reveal Screen -->
+    <div id="prank-reveal">
+        <h1>SYSTEM FAILURE</h1>
+        <p>JUST KIDDING! THIS IS A PRANK.</p>
+        <button class="reset-btn" onclick="location.reload()">REBOOT SYSTEM</button>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const DURATION = 30000; // 30 seconds total
+        
+        // --- DOM ELEMENTS ---
+        const logContainer = document.getElementById('log-container');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const statusIndicator = document.getElementById('status-indicator');
+        const prankReveal = document.getElementById('prank-reveal');
+
+        // --- RANDOM DATA GENERATORS ---
+        const hexChars = "0123456789ABCDEF";
+        function randomHex(length) {
+            let result = "";
+            for (let i = 0; i < length; i++) result += hexChars[Math.floor(Math.random() * hexChars.length)];
+            return result;
+        }
+
+        function randomIP() {
+            return `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+        }
+
+        const randomLogs = [
+            "Bypassing proxy server...",
+            "Handshake initiated...",
+            "Encrypting payload...",
+            "Decrypting sector 7G...",
+            "Downloading packets...",
+            "Tracing route...",
+            "Injecting SQL query...",
+            "Accessing root directory...",
+            "Masking IP address...",
+            "Bypassing firewall...",
+            "Ping: " + randomIP(),
+            "Warning: Unsecured connection",
+            "Analyzing hash: " + randomHex(16),
+            "Finding vulnerable ports...",
+            "Executing script..."
+        ];
+
+        // --- LOGIC FUNCTIONS ---
+        
+        function addLog(text, type = 'normal') {
+            const div = document.createElement('div');
+            
+            // --- SPECIAL CMD HANDLING ---
+            if (type === 'special-cmd') {
+                div.className = 'special-cmd'; // Apply blinking loku style
+                div.innerText = text;
+            } else {
+                // Normal log
+                div.className = 'log-line';
+                const timestamp = new Date().toLocaleTimeString('en-US', {hour12: false});
+                div.innerText = `[${timestamp}] > ${text}`;
+            }
+
+            logContainer.appendChild(div);
+            
+            // Auto scroll to bottom
+            logContainer.scrollTop = logContainer.scrollHeight;
+
+            // Remove old logs if too many to keep performance up
+            if (logContainer.children.length > 40) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+
+        function startPrank() {
+            statusIndicator.innerText = "ONLINE";
+            statusIndicator.style.color = "#0f0";
+            
+            runSequence();
+        }
+
+        function runSequence() {
+            const startTime = Date.now();
+
+            // --- TIMELINE ---
+            
+            // PHASE 1: 0s - 10s (Finding Info)
+            addLog("INITIALIZING SEARCH ALGORITHM...", "warning");
+            
+            let phase1Interval = setInterval(() => {
+                addLog(randomLogs[Math.floor(Math.random() * randomLogs.length)]);
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(phase1Interval);
+                addLog("SEARCH COMPLETE. TARGET IDENTIFIED.", "normal");
+            }, 8000);
+
+            // Main Text 1 (Loku & Blinking)
+            setTimeout(() => {
+                addLog("finding kdj info", "special-cmd"); 
+                addLog("LOCATING DATABASE NODE...");
+            }, 9000);
+
+
+            // PHASE 2: 10s - 20s (Found Company)
+            setTimeout(() => {
+                let phase2Interval = setInterval(() => {
+                    addLog(`Scanning port: ${Math.floor(Math.random() * 9000)}`);
+                }, 50);
+
+                setTimeout(() => {
+                    clearInterval(phase2Interval);
+                    // Main Text 2 (Loku & Blinking)
+                    addLog("found company (\"kdj pvt (ltd)\")", "special-cmd");
+                    addLog("SECURITY PROTOCOL: WEAK", "warning");
+                    addLog("ACCESSING MAINFRAME...");
+                }, 5000); // Happens around 15s
+            }, 10000);
+
+
+            // PHASE 3: 20s - 28s (Cracking Passwords)
+            setTimeout(() => {
+                progressContainer.style.display = 'block';
+                let progress = 0;
+                
+                // Visual Cracking
+                let crackInterval = setInterval(() => {
+                    // Random password attempts
+                    addLog(`BRUTE_FORCE: [${randomHex(8)}] - FAILED`);
+                    addLog(`BRUTE_FORCE: [${randomHex(8)}] - FAILED`);
+                    
+                    progress += 1;
+                    progressBar.style.width = `${progress}%`;
+                    progressText.innerText = `CRACKING... ${progress}%`;
+                    
+                    if (progress >= 99) {
+                        clearInterval(crackInterval);
+                        // Main Text 3 (Loku & Blinking)
+                        addLog("cracking passwords", "special-cmd");
+                        addLog("ROOT ACCESS GRANTED.", "success");
+                    }
+                }, 100); // Fast updates
+
+            }, 20000);
+
+
+            // END: 30s (Prank Reveal)
+            setTimeout(() => {
+                prankReveal.style.display = 'flex';
+            }, DURATION);
+        }
+
+        // --- AUTO RUN ON PAGE LOAD ---
+        window.onload = function() {
+            setTimeout(startPrank, 1000); // Start after 1 second to let page render
+        };
+
+    </script>
+</body>
+</html>
